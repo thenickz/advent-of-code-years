@@ -1,7 +1,3 @@
-from icecream import ic
-import time
-
-
 def load_input(path):
     with open(path, 'r', encoding="utf-8") as file:
         data = file.read()
@@ -14,86 +10,58 @@ def load_test(path):
     return list(tests)
 
 
-class Waypoints:
-    def __init__(self):
+class Program:
+    def __init__(self, program):
+        self.program = program
         self.waypoints = "roygbv"
         self.waypoints_size = len(self.waypoints)
-        self.commands = {
-            'o': 1,
-            'r': 6,
-            'o': 0,
-            'y': 0,
-            'g': 0,
-            'b': 3,
-            'v': 5
-        }
-        self.position = 0
+        self.cursor = 0
         self.distance = 0
-        self.show()
 
     def peek(self, offset=0):
-        return self.waypoints[self.position + offset]
+        return self.waypoints[self.cursor + offset]
 
     def advance(self, number=1):
-        self.position = (self.position + number) % self.waypoints_size
-        self.show()
+        self.cursor = (self.cursor + number) % self.waypoints_size
+        self.distance += 1
         return self.peek()
 
-    def run_command(self, command):
-        return self.commands[command]
-
-    def show(self):
-        ic(self.waypoints)
-        ic(f"{' ' * (self.position - 1)}^")
-
-
-def part_1(program):
-    ic.disable()
-    waypoints = Waypoints()
-    distance = 0
-    count = 0
-    last_target = 'r'
-    next_target = False
-    ic(f"{program=}")
-    total = 30  # largura da barra
-    n = len(program)
-    print(f"program size: ", n)
-    for pos, target in enumerate(program, start=1):
-        i = int(pos / n * total)
-        barra = "█" * i + "-" * (total - i)
-        print(f"\r[{barra}] {pos / n:>4.0%} |  ", end="", flush=True)
-        time.sleep(0.01)
-        ic(f"command update: {target}")
-        position = waypoints.peek()
-        ic('INSIDE-----------')
-        if target == last_target:
-            next_target = True
-        while target != waypoints.peek() or next_target:
-            count += 1
-            ic()
-            ic(f"{count:^3}: {target=} | {position=} | {distance=}")
-            distance += 1
-            position = waypoints.advance()
-            next_target = False
-        last_target = target
-        ic('OUTSIDE-----------')
-
-        ic(f"{count:^3}: {target=} | {position=} | {distance=}")
-    ic.enable()
-    print()
-    return distance
+    def run(self):
+        last_target = self.peek()
+        next_target = False
+        for target in self.program:
+            if target == last_target:
+                next_target = True
+            while target != self.peek() or next_target:
+                position = self.advance()
+                next_target = False
+            last_target = target
 
 
-def tests(tests_list):
-    for t, r in tests_list:
-        test_value = part_1(t)
-        result = test_value == int(r)
-        print(f"{t=}: {r=} {test_value=} | {result=}")
+def part_1(data):
+    program = Program(data)
+    program.run()
+    return program.distance
+
+
+def tests(tests_list, part=1):
+    if part == 1:
+        print("--- Tests part 1 ---")
+        for t, r in tests_list:
+            test_value = part_1(t)
+            result = "APPROVED" if (test_value == int(r)) else "FAILED"
+            print(f"{result} | {t=}: {r=} == {test_value=}")
+    elif part == 2:
+        print("--- Tests part 2 ---")
+        print('Not done yet')
+    else:
+        print(
+            f"Wrong input. {part=} is not a valid input, only values (1 or 2)")
 
 
 if __name__ == "__main__":
-    ic("> Day 2 <")
-    # tests(load_test("2026/day02/test.txt"))
+    print("> Day 2 <")
+    # tests(load_test("2026/day02/test.txt"), 1)
+    print("--- Part 1 ---")
     data = load_input("2026/day02/data.txt")
-    # print(data)
     print(part_1(data))
